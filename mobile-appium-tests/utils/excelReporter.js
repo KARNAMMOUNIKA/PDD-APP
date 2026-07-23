@@ -255,7 +255,17 @@ class ExcelReporter {
         });
       });
 
-      await workbook.xlsx.writeFile(this.outputFile);
+      try {
+        await workbook.xlsx.writeFile(this.outputFile);
+      } catch (writeErr) {
+        if (writeErr.code === 'EBUSY') {
+          const fallbackFile = path.join(this.outputDir, `appium_e2e_test_report_${Date.now()}.xlsx`);
+          await workbook.xlsx.writeFile(fallbackFile);
+          logger.success(`Excel Analysis Report generated successfully at: ${fallbackFile}`);
+          return fallbackFile;
+        }
+        throw writeErr;
+      }
       logger.success(`Excel Analysis Report generated successfully at: ${this.outputFile}`);
       return this.outputFile;
     } catch (error) {
