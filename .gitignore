@@ -49,3 +49,8 @@ mobile-appium-tests/node_modules/
 mobile-appium-tests/reports/*.xlsx
 mobile-appium-tests/reports/screenshots/
 
+# Load Test Suite
+load-tests/node_modules/
+load-tests/reports/*.xlsx
+
+

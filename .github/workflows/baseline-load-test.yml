@@ -1,0 +1,41 @@
+name: Baseline Load Testing Pipeline
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  baseline-load-test:
+    name: Run 100 VUs Load Test & Excel Analysis Report
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Load Testing Dependencies
+        working-directory: ./load-tests
+        run: |
+          npm install
+
+      - name: Execute 100 VUs x 1 Minute Baseline Load Test
+        working-directory: ./load-tests
+        run: |
+          node runner.js --connections 100 --duration 60
+
+      - name: Upload Excel Load Test Analysis Report Artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Baseline-Load-Test-Excel-Report
+          path: load-tests/reports/baseline_load_test_report.xlsx
+          retention-days: 30
